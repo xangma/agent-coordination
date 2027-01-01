@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380"
+     role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif" fill="#f3f8ff">
+  <title id="title">Where do check-ins go?</title>
+  <desc id="desc">In one clone, Ada and Ben check in from linked worktrees using the same SQLite file under Git's common directory. With separate clones, desk and laptop connect to the same loopback board using a private token. The laptop uses an SSH forward.</desc>
+  <style>
+    .heading { font-size: 29px; font-weight: bold }
+    .label { font-size: 15px; font-weight: bold; letter-spacing: 1.4px }
+    .body { font-size: 19px }
+    .small { font-size: 17px; fill: #c4d4e8 }
+    .code { font: 17px 'SFMono-Regular', Consolas, 'Liberation Mono', monospace }
+    .line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+  </style>
+  <rect width="900" height="380" rx="18" fill="#101e30"/>
+  <text x="30" y="46" class="heading">Where do check-ins go?</text>
+  <g class="label" fill="#b7cce5" text-anchor="end">
+    <text x="868" y="42">AGENT COORDINATION</text>
+  </g>
+  <path stroke="#33475e" d="M30 68H870"/>
+  <path d="M450 90V298" stroke="#33475e" stroke-dasharray="5 6"/>
+  <g class="label">
+    <text x="30" y="103" fill="#65e4c1">ONE CLONE</text>
+    <text x="482" y="103" fill="#94caff">SEPARATE CLONES</text>
+  </g>
+  <g class="small">
+    <text x="30" y="131">Linked worktrees on the same machine</text>
+    <text x="482" y="131">Matching remotes and a private token</text>
+  </g>
+  <g fill="#182c43" stroke="#47617c">
+    <rect x="30" y="154" width="163" height="45" rx="8"/>
+    <rect x="30" y="248" width="163" height="45" rx="8"/>
+    <rect x="482" y="154" width="135" height="45" rx="8"/>
+    <rect x="482" y="248" width="135" height="45" rx="8"/>
+  </g>
+  <g class="body" text-anchor="middle">
+    <text x="111" y="183">Ada's worktree</text>
+    <text x="111" y="277">Ben's worktree</text>
+    <text x="549" y="183">Desktop</text>
+    <text x="549" y="277">Laptop</text>
+  </g>
+  <g class="line" stroke="#65e4c1">
+    <path d="M193 176H209Q224 176 224 191V198Q224 207 236 207H255M193 270H209Q224 270 224 255V248Q224 239 236 239H255"/>
+    <path d="M248 201L255 207L248 213M248 233L255 239L248 245"/>
+  </g>
+  <g class="line" stroke="#94caff">
+    <path d="M617 176H703M696 170L703 176L696 182"/>
+    <path d="M617 270H662Q671 270 671 260V245Q671 236 682 236H703" stroke-dasharray="5 6"/>
+    <path d="M696 230L703 236L696 242"/>
+  </g>
+  <text x="632" y="295" class="small">SSH tunnel</text>
+  <rect x="266" y="163" width="153" height="120" rx="12" fill="#123c3e" stroke="#388f87"/>
+  <g class="line" stroke="#65e4c1">
+    <ellipse cx="342" cy="185" rx="18" ry="7"/>
+    <path d="M324 185V206C324 216 360 216 360 206V185M324 195C324 205 360 205 360 195"/>
+  </g>
+  <rect x="714" y="153" width="156" height="120" rx="12" fill="#192f4d" stroke="#527fb3"/>
+  <g class="line" stroke="#94caff">
+    <path d="M773 168H811V195H773ZM780 176H805M780 185H794M792 195V201M782 201H802"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="342" y="241" class="body" font-weight="bold">SQLite</text>
+    <text x="342" y="265" class="small">Under .git</text>
+    <text x="792" y="229" class="body" font-weight="bold">Shared board</text>
+    <text x="792" y="253" class="small">On the desktop</text>
+  </g>
+  <path stroke="#33475e" d="M30 322H870"/>
+  <text x="30" y="357" class="body"><tspan font-weight="bold" fill="#65e4c1">Both modes</tspan><tspan dx="16">Check in after edits. Entries expire after 15 minutes. No files are locked.</tspan></text>
+</svg>

@@ -1,13 +1,13 @@
 # Agent Coordination
 
-See who else is editing a Git project before your changes collide.
-Check in from a terminal or let your coding agent report changed files.
+Find out when another person or coding agent is editing the same tracked
+file. Each check-in reports recent peers as JSON. An overlap is a reason
+to compare changes. It gives neither editor a lock.
 
-**Try two agents together.** [Agent Workflows](https://github.com/xangma/agent-workflows)
-has a guided installer and a [replay](https://xangma.github.io/agent-workflows/)
-showing how [Agent Handoff](https://github.com/xangma/agent-handoff)
-checks the proposed merge and [HTCondor Agent](https://github.com/xangma/htcondor-agent)
-runs the tests.
+[Quick start](#quick-start) · [Two worktrees](#use-two-linked-worktrees) ·
+[Two machines](#connect-two-machines) · [Agent instructions](#instructions-for-a-coding-agent)
+
+![Two worktrees of one clone share a local SQLite board. Two independent clones can use a private in-memory board through an SSH tunnel.](docs/boards.svg)
 
 | Mode | Where it works | State |
 | --- | --- | --- |
@@ -18,8 +18,30 @@ runs the tests.
 ## Quick start
 
 Use Python 3.9+ with SQLite and Git supporting `git rev-parse
---path-format=absolute --git-common-dir`. From the extracted project,
-install in a virtual environment.
+--path-format=absolute --git-common-dir`. Try both sides of a local
+check-in in a new clone. No installation, accounts or services required.
+
+```sh
+git clone https://github.com/xangma/agent-coordination.git
+cd agent-coordination
+python3 -B agent_coordination.py ada
+python3 -B agent_coordination.py ben
+python3 -B agent_coordination.py ben --leave
+python3 -B agent_coordination.py ada --leave
+```
+
+On Windows use `py -3` for `python3`. Ada sees an empty `peers` list.
+Ben sees Ada with an empty `overlap` because neither has edited a file.
+Both leave commands return `{"status": "left"}`. The local database stays
+in the Git common directory. To see real overlapping edits in disposable
+worktrees, [watch the replay](https://xangma.github.io/agent-workflows/)
+or run the [Agent Workflows demo](https://github.com/xangma/agent-workflows#quick-start).
+
+### Use the command in another project
+
+Run `python3 /absolute/path/to/agent_coordination.py` from the project
+you want to check. For an installed command, create a virtual
+environment in this repository. These commands use a POSIX shell.
 
 ```sh
 python3 -m venv .venv
@@ -28,14 +50,14 @@ python -m pip install .
 agent-coordination --help
 ```
 
-To skip installation, use `python3 /path/to/agent_coordination.py` in
-place of `agent-coordination`. Local mode needs no server or account. Run
-`python3 -B -m unittest discover -s tests` from this directory to check
-the source package.
+In PowerShell use `py -3 -m venv .venv` and `.\.venv\Scripts\Activate.ps1`
+for the first two lines. Keep the environment active when you change
+into the project you want to check.
 
 ## Use two linked worktrees
 
-Run the command in each worktree of the same trusted local clone. Choose
+A Git worktree is a working directory with its own checkout. Linked
+worktrees share a clone. Run `git worktree list` to see them. Choose
 a different short alias per session. For example, run `agent-coordination
 ada` in the first and `agent-coordination ben` in the second. After editing
 a tracked file, repeat each check-in. A peer editing the same path appears
@@ -72,100 +94,29 @@ response leaves ownership uncertain. Check the actual Git state.
 
 ## Connect two machines
 
-These steps connect two trusted machines over SSH. The first, called
-`desk` below, hosts the board. Both machines need the command and a
-clone with a Git remote for the same project. Only the board needs a
-long-running process. It listens on `127.0.0.1` only.
+Separate clones need a shared board, even on the same computer. Use
+matching remotes for the same Git project on both sides.
 
 ### 1. Start the board on the desk machine
 
-Run in a terminal and leave it open. The server creates a random bearer
-token if the file does not exist. Keep the file outside all repositories.
-
-```sh
-key="$HOME/.config/agent-coordination/board.key"
-agent-coordination --serve --token-file "$key"
-```
-
-The server reports its listening address. In another terminal, from
-the project checkout on that machine, register the first agent.
-
-```sh
-agent-coordination ada --shared --machine desk \
-  --token-file "$HOME/.config/agent-coordination/board.key"
-```
+[Start the loopback server](SHARED.md#1-start-the-board-on-the-desk-machine)
+and check in from the first clone. Keep the token outside the repository.
 
 ### 2. Connect the laptop
 
-Use the same token on both machines. Transfer it using your normal
-private secret-sharing method. Store it in the same home-relative path
-and set mode `0600` on Unix. On Windows restrict the file to your account.
-Use a dedicated token per trusted group. Every holder can submit labels
-and see peers for projects they can identify.
-
-From the laptop, replace `desk` with your SSH destination and keep this
-forward open. There is no need to expose the board on a network interface.
-
-```sh
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8765:127.0.0.1:8765 desk
-```
-
-In the laptop clone, run the following command. Ben should see Ada.
-Repeat Ada's check-in on the desk machine to see Ben.
-
-```sh
-agent-coordination ben --shared --machine laptop \
-  --token-file "$HOME/.config/agent-coordination/board.key"
-```
-
-Add `--leave` to the same command to withdraw. Use Ctrl-C to stop the
-tunnel or server. Restarting the server clears all rows. To rotate the
-token, stop the board, start it with a fresh file and update the clients.
+[Forward the board over SSH](SHARED.md#2-connect-the-laptop) and check
+in from the second clone. Verify both peers before enabling hooks.
 
 ### Matching projects and troubleshooting
 
-- The default project is the configured `origin` URL. Select another with
-  `--remote upstream`. The client reads Git configuration locally.
-  `git@example.test:team/widget.git` and `https://example.test/team/widget`
-  match. Non-default ports, host aliases and forks can form distinct
-  projects. Select remotes that resolve to the same host and project path.
-- Local paths, missing remotes and ambiguous remote URLs fail the shared
-  check. A failed shared request reports `unavailable` without switching
-  to a local board. Check the SSH forward, token permissions and URL.
-- To use another port, set `--port` on the server and update the forward.
-  Clients accept `--url http://127.0.0.1:PORT` or a trusted HTTPS origin
-  fronting the server. The client sends `POST /api` with the
-  `project_presence` action and never follows redirects.
+If a peer is missing, check the [remote names, ports and tunnel](SHARED.md#matching-projects-and-troubleshooting).
+A shared check-in never falls back to a local board.
 
 ## Optional agent hooks
 
-Configure a command hook only for projects whose metadata you want to
-share. Use absolute paths for the executable and key file and a different
-machine label per host. No client settings are changed by installation.
-
-```sh
-/path/to/agent-coordination --hook codex --machine laptop \
-  --token-file /path/to/private/board.key
-```
-
-The command reads one JSON event from stdin. Configure the hook runner
-with the appropriate selector and events for your client.
-
-| Selector | Events | Output |
-| --- | --- | --- |
-| `codex`, `claude` | `UserPromptSubmit` and optionally `PreToolUse` | `hookSpecificOutput.additionalContext` |
-| `gemini` | `BeforeAgent` | `hookSpecificOutput.additionalContext` |
-| `antigravity` | `PreInvocation` | `injectSteps` |
-
-The first three use `session_id`, `cwd` and `hook_event_name`. Antigravity
-uses `rootConversationId` or `conversationId`, `workspacePaths` and
-`hookEventName`. Where supported, send `SessionEnd` for early withdrawal.
-Choose either automatic or manual check-ins per session to avoid duplicates.
-
-Hooks emit only a changed, nonempty summary up to 440 characters.
-Repeated tool or inference events have a 45-second cooldown. A cache
-in the worktree's Git directory holds timestamps and hashes. Missing
-context or an unreachable board gives `{}` so the agent can continue.
+[Configure a hook](SHARED.md#optional-agent-hooks) after checking that
+manual shared check-ins work. Hooks use the shared board. They can stay
+silent when there is no new information or a check fails.
 
 ## What is shared
 
@@ -191,8 +142,16 @@ Add this paragraph to project guidance when the command is installed.
 > ordinary Git checks if the board is unavailable. Run
 > `agent-coordination ALIAS --leave` when finished.
 
-With Agent Handoff installed, pipe a check-in into
-`agent-handoff feature main --peers` to compare the branch against recent
-work. Neither tool reserves files or grants permission to integrate changes.
+For two branches with local commits, pipe a check-in into
+[Agent Handoff](https://github.com/xangma/agent-handoff). Substitute your
+alias and your actual source and target branches.
+
+```sh
+agent-coordination ben | agent-handoff feature main --peers
+```
+
+The Git preview checks committed changes. To test the combination on a
+workstation, see [HTCondor Agent](https://github.com/xangma/htcondor-agent).
+For checks and code layout in this repository, see [AGENTS.md](AGENTS.md).
 
 Released under the [MIT licence](LICENSE).
