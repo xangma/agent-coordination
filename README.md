@@ -3,6 +3,12 @@
 See who else is editing a Git project before your changes collide.
 Check in from a terminal or let your coding agent report changed files.
 
+**Try two agents together.** [Agent Workflows](https://github.com/xangma/agent-workflows)
+has a guided installer and a [replay](https://xangma.github.io/agent-workflows/)
+showing how [Agent Handoff](https://github.com/xangma/agent-handoff)
+checks the proposed merge and [HTCondor Agent](https://github.com/xangma/htcondor-agent)
+runs the tests.
+
 | Mode | Where it works | State |
 | --- | --- | --- |
 | Default | Linked worktrees of one clone | Local SQLite file |
